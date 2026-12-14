@@ -22,12 +22,46 @@ Agent 技能生态正在快速标准化：`SKILL.md` 加 YAML frontmatter 已成
 1. **单一事实源。** 每个技能只维护一份 `skills/<name>/SKILL.md`，`scripts/build.py` 负责派生各平台产物，避免漂移。
 2. **中文场景沉淀。** 把真正跑过、有明确质量门禁的中文工作流固化为可分发的技能，而非泛泛的英文 prompt 翻译。
 
-## 技能清单
+## 两个主力技能
+
+### [`wencai-writing`](skills/wencai-writing/SKILL.md) — 中文文风引擎
+
+把「写得有文采」拆成可执行的工序：先定段落功能，再选句式骨架，最后跑量化门禁。不是提示词模板，是一套流程。
+
+- **15 步审题 SOP**：从材料边界、概念界定到立意分层，每步有判据。
+- **105 条抽象句模骨架**：如「变的是 A，不变的是 B」，槽位必须填具体名词，禁止塞「伟大时代」这类空词。
+- **三档语体强度**：L3 全采（作文、致辞）、L2 雅正（推文、演讲稿，默认）、L1 简雅（周报、纪要）。只调修辞密度，不换逻辑内核。
+- **40 条写作红线 + 36 条自检**，输出前必须过 `scripts/style_audit.py` 与 `scripts/anti_ai_audit.py`。
+
+### [`aigc-humanize`](skills/aigc-humanize/SKILL.md) — 降 AIGC 疑似度
+
+输入一份检测标红的文档，输出疑似度可接受、且**版式、字数、事实数据都不变**的版本。
+
+- **报告解析**：支持 Word 标红版与 PDF 打印版，`scripts/read_aigc_report.py` 提取命中段落与分值。
+- **片段级定位**：不在全文上盲改，先锁定高危句式所在段落，再按改写手册逐段处理。
+- **分级改写**：句式级（同构段首、套语）→ 段落级（信息密度、个体在场）→ 全文级（结构节奏），逐级加深，避免一次改崩。
+- **复检闭环**：`scripts/apply_rewrite.py` 回写并复测，确认疑似度下降且字数保持。
+
+### 两者串起来是条流水线
+
+```mermaid
+flowchart LR
+    A[需求/材料] --> B[wencai-writing<br/>审题 → 生成]
+    B --> C{anti_ai_audit.py<br/>AI 腔 ≤ 25?}
+    C -- 否 --> B
+    C -- 是 --> D[交付稿]
+    D -.已被检测标红.-> E[aigc-humanize<br/>定位 → 分级改写]
+    E --> F{复测疑似度<br/>与字数}
+    F -- 未达标 --> E
+    F -- 达标 --> G[终稿]
+```
+
+写的时候就带上门禁，比写完再降重省一半力气——这是两个技能放在同一仓库的原因。流水线细节见 [docs/writing-stack.md](docs/writing-stack.md)。
+
+## 其他技能
 
 | 技能 | 解决什么问题 | 关键设计 |
 | --- | --- | --- |
-| [`wencai-writing`](skills/wencai-writing/SKILL.md) | 中文成段文字的文风控制：写作、改写、拟题、润色 | 15 步审题 SOP、105 条可迁移句模、40 条写作红线、输出前 `anti_ai_audit.py` 门禁 |
-| [`aigc-humanize`](skills/aigc-humanize/SKILL.md) | 降低中文文档的 AIGC 疑似度，同时保住版式、字数与事实 | 解析标红报告 → 片段级定位高危句式 → 分级改写 → 复检 |
 | [`hotspot-forecast`](skills/hotspot-forecast/SKILL.md) | 视频平台热点追踪、「为什么爆」机制归因、下一个热点预测 | 三平台抓取 + 归因模型 + 预测台账量化复盘 |
 | [`plan-generator`](skills/plan-generator/SKILL.md) | 把目标拆解到每一天并落到可执行文件 | 产出 `plan.xlsx` 与可导入日历的 `plan.ics`，检索项附来源网址 |
 | [`yiru-jwang-wechat-copy`](skills/yiru-jwang-wechat-copy/SKILL.md) | 公众号推文文案：标题、体裁、版式一次成型 | 标题公式、固定签尾、八类体裁模板、四字对偶句式库 |
@@ -35,6 +69,8 @@ Agent 技能生态正在快速标准化：`SKILL.md` 加 YAML frontmatter 已成
 | [`kouzi-buddy-points`](skills/kouzi-buddy-points/SKILL.md) | 每日签到提醒与连续天数保护 | 双时段提醒、7/14/28 天里程碑、断签补登；仅提醒，不模拟点击 |
 
 每个技能的 `description` 都是**触发条件**而非介绍性文字——运行时靠它决定是否加载。这是写好技能最容易被忽略的一点，详见 [docs/writing-a-skill.md](docs/writing-a-skill.md)。
+
+> **关于语料**：`wencai-writing` 分发的是方法层（规则、SOP、抽象骨架、门禁脚本）。原版附带的深度语料来自一本在版教辅图书，涉及第三方版权，不随本仓库分发，详见 [NOTICE.md](NOTICE.md)。
 
 ## 安装
 
