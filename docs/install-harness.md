@@ -4,8 +4,9 @@
 
 ```
 dist/harness/wencai-writing/
-├─ manifest.json    # 元数据：名称、版本、入口、资产声明
-└─ prompt.md        # 自包含提示词正文
+├─ manifest.json      # 元数据：名称、版本、入口、资产声明
+├─ prompt.md          # 自包含提示词正文（核心版）
+└─ prompt.full.md     # 全量版，含深度语料；仅当技能带嵌套语料时存在
 ```
 
 ## manifest.json
@@ -16,11 +17,13 @@ dist/harness/wencai-writing/
   "version": "0.1.0",
   "description": "中文成段文字的文风引擎 …",
   "entry": "prompt.md",
+  "entry_full": "prompt.full.md",
   "format": "markdown",
   "inputs": ["user-request"],
   "license": "MIT",
   "source": "skills/wencai-writing/SKILL.md",
-  "assets": ["assets/ocr-page-index.md"]
+  "assets": ["assets/ocr-page-index.md"],
+  "deferred": ["references/corpus/04-model-essays.md"]
 }
 ```
 
@@ -28,7 +31,9 @@ dist/harness/wencai-writing/
 
 | 字段 | 含义 |
 | --- | --- |
-| `entry` | 相对路径，harness 应读取该文件作为指令正文 |
+| `entry` | 相对路径，harness 应读取该文件作为指令正文（核心版） |
+| `entry_full` | 全量版入口；为 `null` 表示该技能没有嵌套语料，与 `entry` 等价 |
+| `deferred` | 未内联的深度语料，需要时按路径读取 |
 | `format` | 固定 `markdown`；渲染时按纯文本处理，不必解析 |
 | `inputs` | 该技能期望的输入形态，目前统一为 `user-request` |
 | `assets` | 需要随技能一并投递的附加文件（相对技能目录） |

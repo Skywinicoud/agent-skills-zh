@@ -70,7 +70,7 @@ cp dist/codex/AGENTS.md ./AGENTS.md        # 项目级路由表，放在仓库�
 
 ### DeepSeek 及兼容 OpenAI 的对话接口
 
-`dist/deepseek/<name>.prompt.md` 是**自包含单文件**：frontmatter 已剥离，`references/` 全部内联，可直接作为 `system` 消息内容，也可粘贴进任意支持长上下文的对话界面。
+`dist/deepseek/<name>.prompt.md` 是**核心版自包含单文件**：frontmatter 已剥离，`references/` 顶层细则内联，深度语料只列清单，体积普遍在 8–96 KB。带嵌套语料的技能另有 `prompt.full.md` 全量版。两者都可直接作为 `system` 消息内容。
 
 ```python
 from pathlib import Path
@@ -98,7 +98,7 @@ agent-skills-zh/
 ## 设计约定
 
 - **零依赖。** `build.py` 只用标准库，不引入 PyYAML；frontmatter 解析器刻意保持最小实现。
-- **渐进披露。** `SKILL.md` 只放决策所需内容，细则下沉到 `references/`，由模型按需读取。
+- **渐进披露。** `SKILL.md` 只放决策所需内容，细则下沉到 `references/`，由模型按需读取；深度语料不内联，改为制品清单。
 - **可验证。** 涉及质量的技能都带门禁脚本（如 `anti_ai_audit.py`），输出前跑一次，不靠自我评估。
 - **不夹带原始语料。** 任何第三方版权材料的原始文本（如教材 OCR 全文）都不入库，只保留提炼后的规范与索引。
 - **合规边界写进技能。** 例如签到类技能明确声明「仅提醒、不模拟点击、不逆向接口、不存凭据」。
@@ -118,4 +118,4 @@ agent-skills-zh/
 
 ## 许可
 
-代码与技能文本以 [MIT](LICENSE) 发布。各技能内部若引用第三方材料，以该技能目录内的声明为准。
+代码与技能文本以 [MIT](LICENSE) 发布。各技能内部若引用第三方材料，以该技能目录内的声明为准；语料来源与授权边界见 [NOTICE.md](NOTICE.md)。

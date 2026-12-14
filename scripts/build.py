@@ -154,17 +154,40 @@ def _excluded(p: Path) -> bool:
 # --------------------------------------------------------------------------- #
 # emitters
 # --------------------------------------------------------------------------- #
-def flatten(skill: dict) -> str:
-    """Single self-contained prompt: SKILL.md body + every reference inlined."""
+def flatten(skill: dict, deep: bool = False) -> str:
+    """Self-contained prompt: SKILL.md body + inlined references.
+
+    ``deep=False`` inlines only the top level of ``references/`` and merely
+    *lists* nested corpora — keeps the system message inside a normal context
+    budget. ``deep=True`` inlines everything, for offline / large-context use.
+    """
     parts = [
         f"# {skill['name']}\n",
         f"> 版本 {skill['version']} · 许可 {skill['license']}\n",
         skill["body"].strip(),
     ]
-    refs = [f for f in skill["files"] if f.startswith("references/") and f.endswith(".md")]
-    for ref in refs:
+    top_refs = [
+        f
+        for f in skill["files"]
+        if re.fullmatch(r"references/[^/]+\.md", f)
+    ]
+    nested_refs = [
+        f
+        for f in skill["files"]
+        if f.startswith("references/") and f.endswith(".md") and f not in top_refs
+    ]
+    for ref in (top_refs + nested_refs if deep else top_refs):
         content = (skill["dir"] / ref).read_text(encoding="utf-8").strip()
-        parts.append(f"\n\n---\n\n## 附录 · {Path(ref).stem}\n\n{content}")
+        parts.append(f"\n\n---\n\n## 附录 · {ref[len('references/'):-3]}\n\n{content}")
+
+    if nested_refs and not deep:
+        listing = "\n".join(f"- `{r}`" for r in nested_refs)
+        parts.append(
+            "\n\n---\n\n## 附录 · 深度语料（未内联）\n\n"
+            "以下文件属于按需查阅的深度语料，本单文件未内联以减少体积。"
+            "需要时请读取原文件：\n\n" + listing
+        )
+
     scripts = [f for f in skill["files"] if f.startswith("scripts/")]
     if scripts:
         listing = "\n".join(f"- `{s}`" for s in scripts)
@@ -192,25 +215,35 @@ def emit(skills: list[dict]) -> dict:
         target = DIST_DIR / "codex" / "skills" / name
         shutil.copytree(skill["dir"], target, ignore=shutil.ignore_patterns(*EXCLUDE_GLOBS))
 
-        # deepseek: one flattened prompt per skill
+        # deepseek: one flattened prompt per skill, plus a full variant when the
+        # skill carries nested corpora that would blow past a context budget
         ds_dir = DIST_DIR / "deepseek"
         ds_dir.mkdir(parents=True, exist_ok=True)
         (ds_dir / f"{name}.prompt.md").write_text(flatten(skill), encoding="utf-8")
+        has_nested = any(re.fullmatch(r"references/[^/]+/.+\.md", f) for f in skill["files"])
+        if has_nested:
+            (ds_dir / f"{name}.prompt.full.md").write_text(
+                flatten(skill, deep=True), encoding="utf-8"
+            )
 
         # generic harness: manifest + prompt + assets
         h_dir = DIST_DIR / "harness" / name
         h_dir.mkdir(parents=True, exist_ok=True)
         (h_dir / "prompt.md").write_text(flatten(skill), encoding="utf-8")
+        if has_nested:
+            (h_dir / "prompt.full.md").write_text(flatten(skill, deep=True), encoding="utf-8")
         manifest = {
             "name": name,
             "version": skill["version"],
             "description": skill["description"],
             "entry": "prompt.md",
+            "entry_full": "prompt.full.md" if has_nested else None,
             "format": "markdown",
             "inputs": ["user-request"],
             "license": skill["license"],
             "source": f"skills/{name}/SKILL.md",
             "assets": [f for f in skill["files"] if not f.startswith(("references/", "scripts/"))],
+            "deferred": [f for f in skill["files"] if re.fullmatch(r"references/[^/]+/.+\.md", f)],
         }
         (h_dir / "manifest.json").write_text(
             json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
@@ -227,6 +260,7 @@ def emit(skills: list[dict]) -> dict:
                     "claude": f"dist/claude/{name}/SKILL.md",
                     "codex": f"dist/codex/skills/{name}/SKILL.md",
                     "deepseek": f"dist/deepseek/{name}.prompt.md",
+                    "deepseek_full": f"dist/deepseek/{name}.prompt.full.md" if has_nested else None,
                     "harness": f"dist/harness/{name}",
                 },
             }
