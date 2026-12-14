@@ -1,0 +1,21 @@
+# build output
+dist/
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.mypy_cache/
+.ruff_cache/
+
+# third-party raw corpora (never redistributed)
+ocr-corpus-full.txt
+*.zip
+
+# os / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

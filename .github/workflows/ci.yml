@@ -1,0 +1,45 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.9", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Validate skill frontmatter
+        run: python scripts/build.py --check
+
+      - name: Build all platform bundles
+        run: python scripts/build.py
+
+      - name: Assert every bundle exists
+        run: |
+          set -eu
+          n=$(python -c "import json;print(json.load(open('dist/index.json'))['count'])")
+          echo "skills: $n"
+          test -f dist/codex/AGENTS.md
+          test "$(ls dist/deepseek/*.prompt.md | wc -l)" -eq "$n"
+          test "$(ls -d dist/harness/*/ | wc -l)" -eq "$n"
+          test "$(ls -d dist/claude/*/ | wc -l)" -eq "$n"
+
+      - uses: actions/upload-artifact@v4
+        if: matrix.python-version == '3.12'
+        with:
+          name: dist
+          path: dist/
+          retention-days: 14

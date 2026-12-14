@@ -1,0 +1,49 @@
+name: Skill request
+description: 提议一个新技能，或要求某个技能补能力
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 要解决的具体问题
+      description: 描述真实场景，不要只写「希望有个 XX 技能」
+      placeholder: 我每周要写 X 份 Y 类文档，每次都要重新交代同样的格式与禁区…
+    validations:
+      required: true
+
+  - type: textarea
+    id: trigger
+    attributes:
+      label: 触发条件
+      description: 用户在对话里说什么话时，应该命中这个技能
+    validations:
+      required: true
+
+  - type: textarea
+    id: quality
+    attributes:
+      label: 怎么判断输出合格
+      description: 可检验的标准：阈值、清单、必含要素、禁止项
+    validations:
+      required: true
+
+  - type: textarea
+    id: prior
+    attributes:
+      label: 你现有的做法
+      description: 目前手工怎么做的？把步骤写出来，这通常就是技能正文的雏形
+    validations:
+      required: false
+
+  - type: dropdown
+    id: target
+    attributes:
+      label: 主要目标平台
+      multiple: true
+      options:
+        - Claude Code / WorkBuddy
+        - OpenAI Codex
+        - DeepSeek
+        - 通用 harness
+    validations:
+      required: false

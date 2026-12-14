@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 安全问题
+    url: https://github.com
+    about: 请不要公开披露漏洞，使用仓库 Security → Report a vulnerability 私密提交。
+  - name: 使用与安装疑问
+    url: https://github.com
+    about: 先阅读 docs/ 下的安装说明；仍有问题再开 issue 并说明运行环境。

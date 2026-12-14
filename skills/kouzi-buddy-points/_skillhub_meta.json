@@ -1,0 +1,11 @@
+{
+  "name": "Buddy加油站积分助手",
+  "installedAt": 1793787002302,
+  "source": "marketplace",
+  "version": "1.0.0",
+  "skillId": "skill_2106367820427997184",
+  "pay_mode": 0,
+  "description_zh": "合规版的 WorkBuddy「Buddy 加油站」每日积分领取助手。仅做定时提醒、打卡追踪与断签保护，绝不模拟点击或逆向接口。每天 09:00 主提醒、20:00 断签兜底，自动记录连续天数并追踪 7/14/28 天里程碑奖励（含补登卡机制，上限 4 张）。触发词：领积分、签到提醒、积分打卡、buddy积分。",
+  "description_en": "A compliant WorkBuddy \"Buddy Gas Station\" daily points reminder skill. It only sends scheduled reminders, tracks check-in streaks, and protects against missed days — no simulated clicks or API reverse-engineering. Main reminder at 09:00 and a fallback at 20:00 daily, auto-records consecutive days, and tracks the 7/14/28-day milestone rewards (with a make-up card mechanism, max 4). Trigger words: 领积分 / 签到提醒 / 积分打卡 / buddy积分.",
+  "iconSource": "letter:auto"
+}

@@ -1,0 +1,65 @@
+name: Bug report
+description: 某个技能的效果不对、脚本报错，或构建失败
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: skill
+    attributes:
+      label: 受影响的技能
+      options:
+        - wencai-writing
+        - aigc-humanize
+        - hotspot-forecast
+        - plan-generator
+        - yiru-jwang-wechat-copy
+        - coa-study
+        - kouzi-buddy-points
+        - build / CI
+    validations:
+      required: true
+
+  - type: input
+    id: platform
+    attributes:
+      label: 运行环境
+      description: 哪个运行时加载了这个技能，版本号是多少
+      placeholder: Codex CLI 0.5x / Claude Code / DeepSeek API / 自建 harness
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望行为
+      description: 按 SKILL.md 的规定，本应发生什么
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际行为
+      description: 附上关键输出片段或错误堆栈
+    validations:
+      required: true
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 加载技能 …
+        2. 输入 …
+        3. 观察到 …
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 确认
+      options:
+        - label: 已运行 `python scripts/build.py --check` 且通过
+          required: true
+        - label: 已搜索过现有 issue，未发现重复
+          required: true
