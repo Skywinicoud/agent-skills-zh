@@ -2,6 +2,7 @@
 
 **面向中文场景的 Agent Skills 集合。** 一份 `SKILL.md`，构建出 Claude / OpenAI Codex / DeepSeek / 通用 Agent harness 四种可直接加载的产物。
 
+[![ci](https://github.com/Skywinicoud/agent-skills-zh/actions/workflows/ci.yml/badge.svg)](https://github.com/Skywinicoud/agent-skills-zh/actions/workflows/ci.yml)
 [![license](https://img.shields.io/badge/license-MIT-2f6f4e.svg)](LICENSE)
 [![skills](https://img.shields.io/badge/skills-7-2f6f4e.svg)](skills)
 [![format](https://img.shields.io/badge/format-SKILL.md-4a5568.svg)](docs/writing-a-skill.md)
