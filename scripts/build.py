@@ -199,8 +199,9 @@ def flatten(skill: dict, deep: bool = False) -> str:
 
 
 def emit(skills: list[dict]) -> dict:
-    if DIST_DIR.exists():
-        shutil.rmtree(DIST_DIR)
+    # Emit in place instead of wiping dist/: keeps the build safe to run while a
+    # preview server or editor has files open, and avoids mass-delete prompts.
+    DIST_DIR.mkdir(parents=True, exist_ok=True)
 
     index = []
 
@@ -209,11 +210,11 @@ def emit(skills: list[dict]) -> dict:
 
         # claude / workbuddy: verbatim tree
         target = DIST_DIR / "claude" / name
-        shutil.copytree(skill["dir"], target, ignore=shutil.ignore_patterns(*EXCLUDE_GLOBS))
+        shutil.copytree(skill["dir"], target, ignore=shutil.ignore_patterns(*EXCLUDE_GLOBS), dirs_exist_ok=True)
 
         # codex: skill dir + shared AGENTS.md router (written once, below)
         target = DIST_DIR / "codex" / "skills" / name
-        shutil.copytree(skill["dir"], target, ignore=shutil.ignore_patterns(*EXCLUDE_GLOBS))
+        shutil.copytree(skill["dir"], target, ignore=shutil.ignore_patterns(*EXCLUDE_GLOBS), dirs_exist_ok=True)
 
         # deepseek: one flattened prompt per skill, plus a full variant when the
         # skill carries nested corpora that would blow past a context budget
