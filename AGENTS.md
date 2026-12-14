@@ -8,7 +8,7 @@
 
 ## 硬性约定
 
-1. **零第三方依赖。** `scripts/` 只用 Python 标准库，支持 3.9+。不要引入 PyYAML、pandas、requests。
+1. **零第三方依赖。** `scripts/` 只用 Python 标准库，支持 3.10+。不要引入 PyYAML、pandas、requests。
 2. **frontmatter 是接口。** `name` 必须等于目录名，小写 kebab-case；`description` 写触发条件，不写功能介绍，上限 1024 字符。
 3. **渐进披露。** `SKILL.md` 只放决策所需内容；细则下沉 `references/`，可执行工具放 `scripts/`。
 4. **不夹带版权原文。** 任何第三方材料的原始文本都不入库，只保留提炼后的规范与索引。

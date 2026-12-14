@@ -63,7 +63,7 @@ python scripts/build.py           # 确认四平台产物都能生成
 
 ## 代码风格
 
-- `scripts/` 下只依赖 Python 标准库，目标 3.9+。
+- `scripts/` 下只依赖 Python 标准库，目标 3.10+。
 - 不使用 `pandas`、`PyYAML` 等重依赖：技能要能被 fork 后零配置运行。
 - 中文注释可以，但变量名、函数名用英文。
 

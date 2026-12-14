@@ -5,7 +5,7 @@
 [![license](https://img.shields.io/badge/license-MIT-2f6f4e.svg)](LICENSE)
 [![skills](https://img.shields.io/badge/skills-7-2f6f4e.svg)](skills)
 [![format](https://img.shields.io/badge/format-SKILL.md-4a5568.svg)](docs/writing-a-skill.md)
-[![python](https://img.shields.io/badge/python-3.9%2B-4a5568.svg)](scripts/build.py)
+[![python](https://img.shields.io/badge/python-3.10%2B-4a5568.svg)](scripts/build.py)
 
 ---
 
